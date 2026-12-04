@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="theme-color" content="#d32f2f">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<title>Feuerwehr App</title>
+
+<style>
+:root {
+    --bg-main: #121212;
+    --bg-card: #1e1e1e;
+    --bg-input: #2a2a2a;
+    --primary: #d32f2f;
+    --primary-dark: #9a0007;
+    --accent-blue: #1976d2;
+    --accent-teal: #00897b;
+    --accent-orange: #f57c00;
+    --accent-green: #2e7d32;
+    --accent-purple: #8e24aa;
+    --text-main: #f5f5f5;
+    --text-muted: #a0a0a0;
+    --border-color: #333333;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-main);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding-bottom: 30px;
+}
+
+header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    padding: 18px 15px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.container {
+    max-width: 520px;
+    margin: auto;
+    padding: 15px;
+}
+
+h2, h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card {
+    background: var(--bg-card);
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-color);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 15px;
+    color-scheme: dark;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.25);
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 14px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    font-weight: bold;
+    background: linear-gradient(135deg, var(--primary), #b71c1c);
+    color: white;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
+    box-shadow: 0 4px 10px rgba(211, 47, 47, 0.3);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 6px 14px rgba(211, 47, 47, 0.5);
+}
+
+.btn-primary:active {
+    transform: scale(0.98);
+}
+
+.btn-primary.saved {
+    background: linear-gradient(135deg, var(--accent-green), #1b5e20);
+}
+
+.status-hint {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #ffad42;
+    text-align: center;
+}
+
+.stats-section-title {
+    grid-column: span 2;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.stats-section-title.einheit-head {
+    color: #90caf9;
+    border-top-color: rgba(25, 118, 210, 0.35);
+}
+
+.stats-section-title.dlk-head {
+    color: #ffcc80;
+    border-top-color: rgba(245, 124, 0, 0.35);
+}
+
+.stats-section-title.kombi-head {
+    color: #ff8a80;
+    border-top-color: rgba(211, 47, 47, 0.35);
+}
+
+.stats-section-title.jfw-head {
+    color: #80cbc4;
+    border-top-color: rgba(0, 137, 123, 0.35);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.stat-box {
+    background: var(--bg-input);
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+
+.stat-box.einheit-box {
+    border-color: rgba(25, 118, 210, 0.28);
+    background: rgba(25, 118, 210, 0.06);
+}
+
+.stat-box.dlk-box {
+    border-color: rgba(245, 124, 0, 0.28);
+    background: rgba(245, 124, 0, 0.06);
+}
+
+.stat-box.kombi-box {
+    border-color: rgba(211, 47, 47, 0.28);
+    background: rgba(211, 47, 47, 0.06);
+}
+
+.stat-box.jfw-box {
+    border-color: rgba(0, 137, 123, 0.28);
+    background: rgba(0, 137, 123, 0.06);
+}
+
+.stat-box.einheit-total {
+    grid-column: span 2;
+    background: rgba(25, 118, 210, 0.16);
+    border-color: var(--accent-blue);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-box.dlk-total {
+    grid-column: span 2;
+    background: rgba(245, 124, 0, 0.16);
+    border-color: var(--accent-orange);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-box.kombi-total {
+    grid-column: span 2;
+    background: rgba(211, 47, 47, 0.16);
+    border-color: var(--primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-box.jfw-total {
+    grid-column: span 2;
+    background: rgba(0, 137, 123, 0.16);
+    border-color: var(--accent-teal);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-box.total {
+    grid-column: span 2;
+    background: rgba(211, 47, 47, 0.2);
+    border-color: var(--primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-title {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.stat-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.entry {
+    background: var(--bg-card);
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--primary);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+
+.entry.type-uebung { border-left-color: var(--accent-blue); }
+.entry.type-sonder { border-left-color: var(--accent-orange); }
+.entry.type-einsatz { border-left-color: var(--primary); }
+.entry.type-ausflug { border-left-color: var(--accent-teal); }
+.entry.type-veranstaltung { border-left-color: var(--accent-purple); }
+
+.entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.3px;
+}
+
+.badge-einsatz { background: rgba(211, 47, 47, 0.2); color: #ff6659; }
+.badge-uebung { background: rgba(25, 118, 210, 0.2); color: #63a4ff; }
+.badge-sonder { background: rgba(245, 124, 0, 0.2); color: #ffad42; }
+.badge-ausflug { background: rgba(0, 137, 123, 0.2); color: #4db6ac; }
+.badge-veranstaltung { background: rgba(142, 36, 170, 0.2); color: #ce93d8; }
+
+.delete-btn {
+    background: transparent;
+    border: 1px solid #444;
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.delete-btn:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.entry-time {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.entry-details {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 20px;
+    font-size: 14px;
+}
+
+#version {
+    text-align: center;
+    font-size: 12px;
+    color: #666;
+    margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    🚒 Feuerwehr Dienstbuch
+</header>
+
+<div class="container">
+
+    <!-- Eingabeformular -->
+    <div class="card">
+        <h3>📝 Neuer Eintrag</h3>
+
+        <div class="form-row">
+            <div>
+                <label for="startDatum">Start Datum</label>
+                <input type="date" id="startDatum">
+            </div>
+            <div>
+                <label for="startZeit">Start Uhrzeit</label>
+                <input type="time" id="startZeit">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div>
+                <label for="endDatum">End Datum</label>
+                <input type="date" id="endDatum">
+            </div>
+            <div>
+                <label for="endZeit">End Uhrzeit</label>
+                <input type="time" id="endZeit">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="einheit">Einheit</label>
+            <select id="einheit" onchange="updateDienstArt()">
+                <option value="Einheit 23">Einheit 23</option>
+                <option value="Einheit 23 (DLK)">Einheit 23 (DLK)</option>
+                <option value="Einheit 23 + DLK">Einheit 23 + DLK</option>
+                <option value="JFW">JFW</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="art">Dienst-Art</label>
+            <select id="art"></select>
+        </div>
+
+        <div class="form-group">
+            <label for="bemerkung">Bemerkung / Stichwort</label>
+            <input type="text" id="bemerkung" placeholder="z.B. BMA, TH1, Funkübung...">
+        </div>
+
+        <button type="button" id="saveBtn" class="btn-primary" onclick="speichern()">+ Eintrag speichern</button>
+        <div id="storageHint" class="status-hint"></div>
+    </div>
+
+    <!-- Statistik -->
+    <div class="card">
+        <h3>📊 Statistik</h3>
+        <div id="statistik" class="stats-grid"></div>
+    </div>
+
+    <!-- Eintragsliste -->
+    <h3>📋 Letzte Einträge</h3>
+    <div id="liste"></div>
+
+</div>
+
+<footer id="version">
+    Version 1.2.1-firebase (Stand: 04.12.2026)
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    deleteDoc,
+    doc,
+    onSnapshot,
+    query,
+    orderBy
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDIw5-JzvtL2jY6aWkcI0PYdgJOWTBUbig",
+  authDomain: "feuerwehr-app-99f43.firebaseapp.com",
+  projectId: "feuerwehr-app-99f43",
+  storageBucket: "feuerwehr-app-99f43.firebasestorage.app",
+  messagingSenderId: "338069388912",
+  appId: "1:338069388912:web:660b44dee52da41486beb5",
+  measurementId: "G-9HNG9328D8"
+};
+
+const DIENST_ARTEN_NACH_EINHEIT = {
+    "Einheit 23": ["Übungsdienst", "Übungsdienst DLK", "Sonderdienst"],
+    "Einheit 23 (DLK)": ["Einsatz Fahrer", "Auf Wache", "3 Mann"],
+    "Einheit 23 + DLK": ["Einsatz DLK", "Einsatz HLF", "Einsatz TLF", "Einsatz MTF"],
+    "JFW": ["Übungsdienst", "Ausflug", "Veranstaltungen"]
+};
+
+const CACHE_KEY = "fw_app_firebase_cache";
+let daten = [];
+let db = null;
+let eintraegeRef = null;
+let cloudAktiv = false;
+
+function setHinweis(text) {
+    document.getElementById("storageHint").textContent = text || "";
+}
+
+function leseCache() {
+    try {
+        const roh = localStorage.getItem(CACHE_KEY);
+        const geparst = roh ? JSON.parse(roh) : [];
+        return Array.isArray(geparst) ? geparst : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function schreibeCache(liste) {
+    try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(liste));
+    } catch (e) {
+        // Ignorieren, falls lokaler Speicher blockiert ist
+    }
+}
+
+function configVollstaendig(cfg) {
+    return cfg &&
+        cfg.apiKey && !cfg.apiKey.startsWith("DEIN_") &&
+        cfg.projectId && !cfg.projectId.startsWith("DEIN_");
+}
+
+function initFirebase() {
+    daten = leseCache();
+    statistikBerechnen();
+    anzeigen();
+
+    if (!configVollstaendig(firebaseConfig)) {
+        setHinweis("Firebase noch nicht eingetragen – lokal zwischengespeicherte Daten aktiv.");
+        return;
+    }
+
+    try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        eintraegeRef = collection(db, "dienstbuch_eintraege");
+        cloudAktiv = true;
+        setHinweis("");
+
+        const q = query(eintraegeRef, orderBy("startDatum", "desc"), orderBy("startZeit", "desc"));
+        onSnapshot(q, (snapshot) => {
+            daten = snapshot.docs.map(d => ({
+                id: d.id,
+                ...d.data()
+            }));
+            schreibeCache(daten);
+            statistikBerechnen();
+            anzeigen();
+        }, () => {
+            setHinweis("Cloud-Sync aktuell gestört – falls Firestore noch nicht erstellt ist, erstelle es unter 'Datenbanken und Spei...'.");
+        });
+    } catch (e) {
+        cloudAktiv = false;
+        setHinweis("Firebase-Verbindung fehlgeschlagen – zeige lokalen Zwischenstand.");
+    }
+}
+
+window.updateDienstArt = function() {
+    const einheit = document.getElementById("einheit").value;
+    const artSelect = document.getElementById("art");
+    const vorherigeArt = artSelect.value;
+
+    artSelect.innerHTML = "";
+
+    const optionen = DIENST_ARTEN_NACH_EINHEIT[einheit] || [];
+
+    optionen.forEach(wert => {
+        const opt = document.createElement("option");
+        opt.value = wert;
+        opt.textContent = wert;
+        artSelect.appendChild(opt);
+    });
+
+    if (optionen.includes(vorherigeArt)) {
+        artSelect.value = vorherigeArt;
+    }
+};
+
+function setDefaultDate() {
+    const jetzt = new Date();
+    const jahr = jetzt.getFullYear();
+    const monat = String(jetzt.getMonth() + 1).padStart(2, "0");
+    const tag = String(jetzt.getDate()).padStart(2, "0");
+    const heute = `${jahr}-${monat}-${tag}`;
+
+    document.getElementById("startDatum").value = heute;
+    document.getElementById("endDatum").value = heute;
+}
+
+function formatDatumEU(datum) {
+    if (!datum) return "";
+    const teile = datum.split("-");
+    if (teile.length !== 3) return datum;
+    return `${teile[2]}.${teile[1]}.${teile[0]}`;
+}
+
+window.speichern = async function() {
+    const startDatum = document.getElementById("startDatum").value;
+    const startZeit = document.getElementById("startZeit").value;
+    const endDatum = document.getElementById("endDatum").value;
+    const endZeit = document.getElementById("endZeit").value;
+    const einheit = document.getElementById("einheit").value;
+    const art = document.getElementById("art").value;
+    const bemerkung = document.getElementById("bemerkung").value.trim();
+
+    if (!startDatum || !startZeit || !endDatum || !endZeit) {
+        alert("Bitte Datum und Uhrzeit vollständig ausfüllen!");
+        return;
+    }
+
+    const start = new Date(`${startDatum}T${startZeit}`);
+    const ende = new Date(`${endDatum}T${endZeit}`);
+    let dauer = (ende - start) / (1000 * 60 * 60);
+
+    if (dauer < 0) dauer += 24;
+    if (isNaN(dauer)) dauer = 0;
+
+    const neuerEintrag = {
+        startDatum,
+        startZeit,
+        endDatum,
+        endZeit,
+        art,
+        einheit,
+        bemerkung,
+        dauer
+    };
+
+    if (cloudAktiv && eintraegeRef) {
+        try {
+            await addDoc(eintraegeRef, neuerEintrag);
+            setHinweis("");
+        } catch (e) {
+            daten.push({ id: String(Date.now()), ...neuerEintrag });
+            schreibeCache(daten);
+            statistikBerechnen();
+            anzeigen();
+            setHinweis("Cloud-Speichern fehlgeschlagen – prüfe, ob Firestore Database angelegt ist.");
+        }
+    } else {
+        daten.push({ id: String(Date.now()), ...neuerEintrag });
+        schreibeCache(daten);
+        statistikBerechnen();
+        anzeigen();
+    }
+
+    document.getElementById("startZeit").value = "";
+    document.getElementById("endZeit").value = "";
+    document.getElementById("bemerkung").value = "";
+
+    const btn = document.getElementById("saveBtn");
+    btn.textContent = "✓ Gespeichert!";
+    btn.classList.add("saved");
+    setTimeout(() => {
+        btn.textContent = "+ Eintrag speichern";
+        btn.classList.remove("saved");
+    }, 1200);
+};
+
+function statistikBerechnen() {
+    let e23Uebung = 0, e23UebungDlk = 0, e23Sonder = 0;
+    let stdE23Uebung = 0, stdE23UebungDlk = 0, stdE23Sonder = 0;
+
+    let dlkFahrer = 0, dlkWache = 0, dlkDreiMann = 0;
+    let stdDlkFahrer = 0, stdDlkWache = 0, stdDlkDreiMann = 0;
+
+    let kombiDlk = 0, kombiHlf = 0, kombiTlf = 0, kombiMtf = 0;
+    let stdKombiDlk = 0, stdKombiHlf = 0, stdKombiTlf = 0, stdKombiMtf = 0;
+
+    let jfwUebung = 0, jfwAusflug = 0, jfwVeranstaltung = 0;
+    let stdJfwUebung = 0, stdJfwAusflug = 0, stdJfwVeranstaltung = 0;
+
+    daten.forEach(e => {
+        const dauer = Number(e.dauer) || 0;
+
+        if (e.einheit === "Einheit 23") {
+            if (e.art === "Übungsdienst") { e23Uebung++; stdE23Uebung += dauer; }
+            else if (e.art === "Übungsdienst DLK") { e23UebungDlk++; stdE23UebungDlk += dauer; }
+            else if (e.art === "Sonderdienst") { e23Sonder++; stdE23Sonder += dauer; }
+        } else if (e.einheit === "Einheit 23 (DLK)") {
+            if (e.art === "Einsatz Fahrer") { dlkFahrer++; stdDlkFahrer += dauer; }
+            else if (e.art === "Auf Wache") { dlkWache++; stdDlkWache += dauer; }
+            else if (e.art === "3 Mann") { dlkDreiMann++; stdDlkDreiMann += dauer; }
+        } else if (e.einheit === "Einheit 23 + DLK") {
+            if (e.art === "Einsatz DLK") { kombiDlk++; stdKombiDlk += dauer; }
+            else if (e.art === "Einsatz HLF") { kombiHlf++; stdKombiHlf += dauer; }
+            else if (e.art === "Einsatz TLF") { kombiTlf++; stdKombiTlf += dauer; }
+            else if (e.art === "Einsatz MTF") { kombiMtf++; stdKombiMtf += dauer; }
+        } else if (e.einheit === "JFW") {
+            if (e.art === "Übungsdienst") { jfwUebung++; stdJfwUebung += dauer; }
+            else if (e.art === "Ausflug") { jfwAusflug++; stdJfwAusflug += dauer; }
+            else if (e.art === "Veranstaltungen") { jfwVeranstaltung++; stdJfwVeranstaltung += dauer; }
+        }
+    });
+
+    const e23Anzahl = e23Uebung + e23UebungDlk + e23Sonder;
+    const e23Std = stdE23Uebung + stdE23UebungDlk + stdE23Sonder;
+
+    const dlkAnzahl = dlkFahrer + dlkWache + dlkDreiMann;
+    const dlkStd = stdDlkFahrer + stdDlkWache + stdDlkDreiMann;
+
+    const kombiAnzahl = kombiDlk + kombiHlf + kombiTlf + kombiMtf;
+    const kombiStd = stdKombiDlk + stdKombiHlf + stdKombiTlf + stdKombiMtf;
+
+    const jfwAnzahl = jfwUebung + jfwAusflug + jfwVeranstaltung;
+    const jfwStd = stdJfwUebung + stdJfwAusflug + stdJfwVeranstaltung;
+
+    const gesamtAnzahl = e23Anzahl + dlkAnzahl + kombiAnzahl + jfwAnzahl;
+    const gesamtStd = e23Std + dlkStd + kombiStd + jfwStd;
+
+    document.getElementById("statistik").innerHTML = `
+        <div class="stats-section-title einheit-head" style="margin-top: 0; padding-top: 0; border-top: none;">🚒 Einheit 23</div>
+        <div class="stat-box einheit-box">
+            <div class="stat-title">📘 Übungsdienst</div>
+            <div class="stat-value">${stdE23Uebung.toFixed(2)} h</div>
+            <div class="stat-sub">${e23Uebung} ${e23Uebung === 1 ? 'Eintrag' : 'Einträge'}</div>
+        </div>
+        <div class="stat-box einheit-box">
+            <div class="stat-title">🪜 Übungsdienst DLK</div>
+            <div class="stat-value">${stdE23UebungDlk.toFixed(2)} h</div>
+            <div class="stat-sub">${e23UebungDlk} ${e23UebungDlk === 1 ? 'Eintrag' : 'Einträge'}</div>
+        </div>
+        <div class="stat-box einheit-box" style="grid-column: span 2;">
+            <div class="stat-title">⚙️ Sonderdienst</div>
+            <div class="stat-value">${stdE23Sonder.toFixed(2)} h</div>
+            <div class="stat-sub">${e23Sonder} ${e23Sonder === 1 ? 'Eintrag' : 'Einträge'}</div>
+        </div>
+        <div class="stat-box einheit-total">
+            <div>
+                <div class="stat-title" style="margin-bottom: 0;">🚒 Einheit 23 Gesamtzeit</div>
+                <div class="stat-sub">${e23Anzahl} ${e23Anzahl === 1 ? 'Eintrag' : 'Einträge'}</div>
+            </div>
+            <div class="stat-value">${e23Std.toFixed(2)} h</div>
+        </div>
+
+        <div class="stats-section-title dlk-head">🪜 Einheit 23 (DLK)</div>
+        <div class="stat-box dlk-box">
+            <div class="stat-title">🧑‍✈️ Einsatz Fahrer</div>
+            <div class="stat-value">${stdDlkFahrer.toFixed(2)} h</div>
+            <div class="stat-sub">${dlkFahrer} ${dlkFahrer === 1 ? 'Eintrag' : 'Einträge'}</div>
+        </div>
+        <div class="stat-box dlk-box">
+            <div class="stat-title">🏢 Auf Wache</div>
+            <div class="stat-value">${stdDlkWache.toFixed(2)} h</div>
+            <div class="stat-sub">${dlkWache} ${dlkWache === 1 ? 'Eintrag' : 'Einträge'}</div>
+        </div>
+        <div class="stat-box dlk-box" style="grid-column: span 2;">
+            <div class="stat-title">👥 3 Mann</div>
+            <div class="stat-value">${stdDlkDreiMann.toFixed(2)} h</div>
+            <div class="stat-sub">${dlkDreiMann} ${dlkDreiMann === 1 ? 'Eintrag' : 'Einträge'}</div>
+        </div>
+        <div class="stat-box dlk-total">
+            <div>
+                <div class="stat-title" style="margin-bottom: 0;">🪜 Einheit 23 (DLK) Gesamtzeit</div>
+                <div class="stat-sub">${dlkAnzahl} ${dlkAnzahl === 1 ? 'Eintrag' : 'Einträge'}</div>
+            </div>
+            <div class="stat-value">${dlkStd.toFixed(2)} h</div>
+        </div>
+
+        <div class="stats-section-title kombi-head">🚨 Einheit 23 + DLK</div>
+        <div class="stat-box kombi-box">
+            <div class="stat-title">🪜 Einsatz DLK</div>
+            <div class="stat-value">${stdKombiDlk.toFixed(2)} h</div>
+            <div class="stat-sub">${kombiDlk} ${kombiDlk === 1 ? 'Eintrag' : 'Einträge'}</div>
+        </div>
+        <div class="stat-box kombi-box">
+            <div class="stat-title">🚒 Einsatz HLF</div>
+            <div class="stat-value">${stdKombiHlf.toFixed(2)} h</div>
+            <div class="stat-sub">${kombiHlf} ${kombiHlf === 1 ? 'Eintrag' : 'Einträge'}</div>
+        </div>
+        <div class="stat-box kombi-box">
+            <div class="stat-title">💧 Einsatz TLF</div>
+            <div class="stat-value">${stdKombiTlf.toFixed(2)} h</div>
+            <div class="stat-sub">${kombiTlf} ${kombiTlf === 1 ? 'Eintrag' : 'Einträge'}</div>
+        </div>
+        <div class="stat-box kombi-box">
+            <div class="stat-title">🚐 Einsatz MTF</div>
+            <div class="stat-value">${stdKombiMtf.toFixed(2)} h</div>
+            <div class="stat-sub">${kombiMtf} ${kombiMtf === 1 ? 'Eintrag' : 'Einträge'}</div>
+        </div>
+        <div class="stat-box kombi-total">
+            <div>
+                <div class="stat-title" style="margin-bottom: 0;">🚨 Einheit 23 + DLK Gesamtzeit</div>
+                <div class="stat-sub">${kombiAnzahl} ${kombiAnzahl === 1 ? 'Eintrag' : 'Einträge'}</div>
+            </div>
+            <div class="stat-value">${kombiStd.toFixed(2)} h</div>
+        </div>
+
+        <div class="stats-section-title jfw-head">🧑‍🚒 Jugendfeuerwehr (JFW)</div>
+        <div class="stat-box jfw-box">
+            <div class="stat-title">📘 Übungsdienst</div>
+            <div class="stat-value">${stdJfwUebung.toFixed(2)} h</div>
+            <div class="stat-sub">${jfwUebung} ${jfwUebung === 1 ? 'Dienst' : 'Dienste'}</div>
+        </div>
+        <div class="stat-box jfw-box">
+            <div class="stat-title">🚌 Ausflug</div>
+            <div class="stat-value">${stdJfwAusflug.toFixed(2)} h</div>
+            <div class="stat-sub">${jfwAusflug} ${jfwAusflug === 1 ? 'Ausflug' : 'Ausflüge'}</div>
+        </div>
+        <div class="stat-box jfw-box" style="grid-column: span 2;">
+            <div class="stat-title">🎪 Veranstaltungen</div>
+            <div class="stat-value">${stdJfwVeranstaltung.toFixed(2)} h</div>
+            <div class="stat-sub">${jfwVeranstaltung} ${jfwVeranstaltung === 1 ? 'Veranstaltung' : 'Veranstaltungen'}</div>
+        </div>
+        <div class="stat-box jfw-total">
+            <div>
+                <div class="stat-title" style="margin-bottom: 0;">🧑‍🚒 JFW Gesamtzeit</div>
+                <div class="stat-sub">${jfwAnzahl} ${jfwAnzahl === 1 ? 'Eintrag' : 'Einträge'}</div>
+            </div>
+            <div class="stat-value">${jfwStd.toFixed(2)} h</div>
+        </div>
+
+        <div class="stat-box total">
+            <div>
+                <div class="stat-title" style="margin-bottom: 0;">🔥 Gesamtzeit (Alle Einheiten + JFW)</div>
+                <div class="stat-sub">${gesamtAnzahl} Einträge insgesamt</div>
+            </div>
+            <div class="stat-value" style="font-size: 20px;">${gesamtStd.toFixed(2)} h</div>
+        </div>
+    `;
+}
+
+function anzeigen() {
+    const liste = document.getElementById("liste");
+    liste.innerHTML = "";
+
+    if (daten.length === 0) {
+        liste.innerHTML = `<div class="empty-state">Noch keine Einträge vorhanden.</div>`;
+        return;
+    }
+
+    const sortiert = [...daten].sort((a, b) => {
+        const aDatum = new Date(`${a.startDatum}T${a.startZeit || "00:00"}`);
+        const bDatum = new Date(`${b.startDatum}T${b.startZeit || "00:00"}`);
+        return bDatum - aDatum;
+    });
+
+    sortiert.forEach((eintrag) => {
+        let typeClass = "type-einsatz";
+        let badgeClass = "badge-einsatz";
+
+        if (eintrag.art.includes("Übungsdienst")) {
+            typeClass = "type-uebung";
+            badgeClass = "badge-uebung";
+        } else if (eintrag.art === "Sonderdienst" || eintrag.art === "Auf Wache" || eintrag.art === "3 Mann") {
+            typeClass = "type-sonder";
+            badgeClass = "badge-sonder";
+        } else if (eintrag.art === "Ausflug") {
+            typeClass = "type-ausflug";
+            badgeClass = "badge-ausflug";
+        } else if (eintrag.art === "Veranstaltungen") {
+            typeClass = "type-veranstaltung";
+            badgeClass = "badge-veranstaltung";
+        }
+
+        const datumText = eintrag.startDatum === eintrag.endDatum || !eintrag.endDatum
+            ? formatDatumEU(eintrag.startDatum)
+            : `${formatDatumEU(eintrag.startDatum)} – ${formatDatumEU(eintrag.endDatum)}`;
+
+        liste.innerHTML += `
+            <div class="entry ${typeClass}">
+                <div class="entry-header">
+                    <span class="badge ${badgeClass}">${eintrag.art}</span>
+                    <button type="button" class="delete-btn" onclick="loeschen('${eintrag.id}')">🗑️ Löschen</button>
+                </div>
+                <div class="entry-time">
+                    📅 ${datumText} &nbsp;|&nbsp; 🕒 ${eintrag.startZeit} – ${eintrag.endZeit} Uhr
+                </div>
+                <div class="entry-details">
+                    <span>⏱️ <strong>Dauer:</strong> ${eintrag.dauer ? Number(eintrag.dauer).toFixed(2) : "0.00"} Std.</span>
+                    ${eintrag.einheit ? `<span>🚒 <strong>Einheit:</strong> ${eintrag.einheit}</span>` : ""}
+                    ${eintrag.bemerkung ? `<span>💬 <strong>Bemerkung:</strong> ${eintrag.bemerkung}</span>` : ""}
+                </div>
+            </div>
+        `;
+    });
+}
+
+window.loeschen = async function(id) {
+    if (!confirm("Möchtest du diesen Eintrag wirklich löschen?")) return;
+
+    if (cloudAktiv && db && id && !String(id).match(/^\d{13,}$/)) {
+        try {
+            await deleteDoc(doc(db, "dienstbuch_eintraege", id));
+            setHinweis("");
+            return;
+        } catch (e) {
+            setHinweis("Cloud-Löschen fehlgeschlagen.");
+        }
+    }
+
+    daten = daten.filter(item => String(item.id) !== String(id));
+    schreibeCache(daten);
+    statistikBerechnen();
+    anzeigen();
+};
+
+setDefaultDate();
+window.updateDienstArt();
+initFirebase();
+</script>
+
+</body>
+</html>
