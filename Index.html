@@ -430,7 +430,7 @@ input:focus, select:focus {
 </div>
 
 <footer id="version">
-    Version 1.2.1-firebase (Stand: 04.12.2026)
+    Version 1.2.2-firebase (Stand: 05.12.2026)
 </footer>
 
 <script type="module">
@@ -441,9 +441,7 @@ import {
     addDoc,
     deleteDoc,
     doc,
-    onSnapshot,
-    query,
-    orderBy
+    onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -514,8 +512,7 @@ function initFirebase() {
         cloudAktiv = true;
         setHinweis("");
 
-        const q = query(eintraegeRef, orderBy("startDatum", "desc"), orderBy("startZeit", "desc"));
-        onSnapshot(q, (snapshot) => {
+        onSnapshot(eintraegeRef, (snapshot) => {
             daten = snapshot.docs.map(d => ({
                 id: d.id,
                 ...d.data()
@@ -523,10 +520,13 @@ function initFirebase() {
             schreibeCache(daten);
             statistikBerechnen();
             anzeigen();
-        }, () => {
-            setHinweis("Cloud-Sync aktuell gestört – falls Firestore noch nicht erstellt ist, erstelle es unter 'Datenbanken und Spei...'.");
+            setHinweis("");
+        }, (err) => {
+            console.error("Firestore onSnapshot Fehler:", err);
+            setHinweis("Cloud-Sync aktuell gestört – prüfe Firestore-Regeln oder Datenbankstatus.");
         });
     } catch (e) {
+        console.error("Firebase Init Fehler:", e);
         cloudAktiv = false;
         setHinweis("Firebase-Verbindung fehlgeschlagen – zeige lokalen Zwischenstand.");
     }
@@ -608,11 +608,12 @@ window.speichern = async function() {
             await addDoc(eintraegeRef, neuerEintrag);
             setHinweis("");
         } catch (e) {
+            console.error("Firestore addDoc Fehler:", e);
             daten.push({ id: String(Date.now()), ...neuerEintrag });
             schreibeCache(daten);
             statistikBerechnen();
             anzeigen();
-            setHinweis("Cloud-Speichern fehlgeschlagen – prüfe, ob Firestore Database angelegt ist.");
+            setHinweis("Cloud-Speichern fehlgeschlagen – lokal zwischengespeichert.");
         }
     } else {
         daten.push({ id: String(Date.now()), ...neuerEintrag });
@@ -862,6 +863,7 @@ window.loeschen = async function(id) {
             setHinweis("");
             return;
         } catch (e) {
+            console.error("Firestore deleteDoc Fehler:", e);
             setHinweis("Cloud-Löschen fehlgeschlagen.");
         }
     }
