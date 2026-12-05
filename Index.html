@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta charset="UTF-8">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<title>Feuerwehr Dienstbuch</title>
+<title>Feuerwehr App</title>
 
 <style>
 :root {
@@ -103,6 +103,11 @@ h2, h3 {
     border-radius: 18px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--border-highlight);
     border: 1px solid var(--border-color);
+}
+
+.card.editing-active {
+    border-color: rgba(255, 167, 38, 0.55);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(255, 167, 38, 0.16), inset 0 1px 0 var(--border-highlight);
 }
 
 .user-bar {
@@ -227,10 +232,15 @@ input:focus, select:focus {
     box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.22);
 }
 
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
 .btn-primary {
     width: 100%;
     padding: 14px;
-    margin-top: 8px;
     border-radius: 12px;
     border: none;
     font-size: 15px;
@@ -252,9 +262,33 @@ input:focus, select:focus {
     transform: scale(0.98);
 }
 
+.btn-primary.editing {
+    background: linear-gradient(135deg, #ffa726, #ef6c00);
+    color: #121212;
+    box-shadow: 0 6px 18px rgba(255, 167, 38, 0.35);
+}
+
 .btn-primary.saved {
     background: linear-gradient(135deg, #43a047, #1b5e20);
+    color: #fff;
     box-shadow: 0 6px 18px rgba(67, 160, 71, 0.4);
+}
+
+.btn-cancel {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.btn-cancel:hover {
+    background: rgba(255, 255, 255, 0.12);
 }
 
 .status-hint {
@@ -418,6 +452,11 @@ input:focus, select:focus {
     border-color: var(--border-highlight);
 }
 
+.entry.is-editing {
+    border-color: rgba(255, 167, 38, 0.65);
+    box-shadow: 0 0 0 2px rgba(255, 167, 38, 0.18);
+}
+
 .entry.type-uebung { border-left-color: var(--accent-blue); }
 .entry.type-sonder { border-left-color: var(--accent-orange); }
 .entry.type-einsatz { border-left-color: var(--primary); }
@@ -428,7 +467,13 @@ input:focus, select:focus {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-bottom: 10px;
+}
+
+.entry-actions {
+    display: flex;
+    gap: 6px;
 }
 
 .badge {
@@ -445,7 +490,7 @@ input:focus, select:focus {
 .badge-ausflug { background: rgba(38, 166, 154, 0.2); color: #80cbc4; border: 1px solid rgba(38, 166, 154, 0.3); }
 .badge-veranstaltung { background: rgba(171, 71, 188, 0.2); color: #e1bee7; border: 1px solid rgba(171, 71, 188, 0.3); }
 
-.delete-btn {
+.edit-btn, .delete-btn {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--text-muted);
@@ -454,6 +499,12 @@ input:focus, select:focus {
     font-size: 12px;
     cursor: pointer;
     transition: all 0.2s ease;
+}
+
+.edit-btn:hover {
+    background: rgba(255, 167, 38, 0.2);
+    color: #ffcc80;
+    border-color: rgba(255, 167, 38, 0.5);
 }
 
 .delete-btn:hover {
@@ -539,9 +590,9 @@ input:focus, select:focus {
             <button type="button" class="btn-secondary" onclick="abmelden()">Abmelden</button>
         </div>
 
-        <!-- Eingabeformular -->
-        <div class="card">
-            <h3>📝 Neuer Eintrag</h3>
+        <!-- Eingabe- / Bearbeitungsformular -->
+        <div id="entryFormCard" class="card">
+            <h3 id="formTitle">📝 Neuer Eintrag</h3>
 
             <div class="form-row">
                 <div>
@@ -585,7 +636,10 @@ input:focus, select:focus {
                 <input type="text" id="bemerkung" placeholder="z.B. BMA, TH1, Funkübung...">
             </div>
 
-            <button type="button" id="saveBtn" class="btn-primary" onclick="speichern()">+ Eintrag speichern</button>
+            <div class="form-actions">
+                <button type="button" id="saveBtn" class="btn-primary" onclick="speichern()">+ Eintrag speichern</button>
+                <button type="button" id="cancelEditBtn" class="btn-cancel" style="display: none;" onclick="bearbeitungAbbrechen()">Abbrechen</button>
+            </div>
             <div id="storageHint" class="status-hint"></div>
         </div>
 
@@ -604,7 +658,7 @@ input:focus, select:focus {
 </div>
 
 <footer id="version">
-    Version 1.3.1-design (Stand: 05.12.2026)
+    Version 1.4.0-edit (Stand: 05.12.2026)
 </footer>
 
 <script type="module">
@@ -620,6 +674,7 @@ import {
     getFirestore,
     collection,
     addDoc,
+    updateDoc,
     deleteDoc,
     doc,
     onSnapshot,
@@ -648,6 +703,7 @@ let authMode = "login";
 let currentUser = null;
 let unsubscribeSnapshot = null;
 let daten = [];
+let editingId = null;
 let app = null;
 let auth = null;
 let db = null;
@@ -666,6 +722,68 @@ function setAuthError(text) {
     const el = document.getElementById("authError");
     if (el) el.textContent = text || "";
 }
+
+function aktualisiereFormularModus() {
+    const card = document.getElementById("entryFormCard");
+    const title = document.getElementById("formTitle");
+    const saveBtn = document.getElementById("saveBtn");
+    const cancelBtn = document.getElementById("cancelEditBtn");
+
+    if (editingId) {
+        card.classList.add("editing-active");
+        title.textContent = "✏️ Eintrag bearbeiten";
+        saveBtn.textContent = "💾 Änderungen speichern";
+        saveBtn.classList.add("editing");
+        cancelBtn.style.display = "inline-block";
+    } else {
+        card.classList.remove("editing-active");
+        title.textContent = "📝 Neuer Eintrag";
+        saveBtn.textContent = "+ Eintrag speichern";
+        saveBtn.classList.remove("editing");
+        cancelBtn.style.display = "none";
+    }
+}
+
+window.bearbeitungStarten = function(id) {
+    const eintrag = daten.find(item => String(item.id) === String(id));
+    if (!eintrag) return;
+
+    editingId = eintrag.id;
+    document.getElementById("startDatum").value = eintrag.startDatum || "";
+    document.getElementById("startZeit").value = eintrag.startZeit || "";
+    document.getElementById("endDatum").value = eintrag.endDatum || eintrag.startDatum || "";
+    document.getElementById("endZeit").value = eintrag.endZeit || "";
+
+    const einheitSelect = document.getElementById("einheit");
+    if (DIENST_ARTEN_NACH_EINHEIT[eintrag.einheit]) {
+        einheitSelect.value = eintrag.einheit;
+    } else {
+        einheitSelect.value = "Einheit 23";
+    }
+    window.updateDienstArt();
+
+    const artSelect = document.getElementById("art");
+    const optionen = DIENST_ARTEN_NACH_EINHEIT[einheitSelect.value] || [];
+    if (optionen.includes(eintrag.art)) {
+        artSelect.value = eintrag.art;
+    }
+
+    document.getElementById("bemerkung").value = eintrag.bemerkung || "";
+    aktualisiereFormularModus();
+    anzeigen();
+    document.getElementById("entryFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+window.bearbeitungAbbrechen = function() {
+    editingId = null;
+    setDefaultDate();
+    window.updateDienstArt();
+    document.getElementById("startZeit").value = "";
+    document.getElementById("endZeit").value = "";
+    document.getElementById("bemerkung").value = "";
+    aktualisiereFormularModus();
+    anzeigen();
+};
 
 window.setAuthMode = function(mode) {
     authMode = mode;
@@ -730,7 +848,9 @@ window.abmelden = async function() {
         unsubscribeSnapshot();
         unsubscribeSnapshot = null;
     }
+    editingId = null;
     daten = [];
+    aktualisiereFormularModus();
     await signOut(auth);
 };
 
@@ -803,7 +923,9 @@ function initFirebaseAndAuth() {
                 unsubscribeSnapshot();
                 unsubscribeSnapshot = null;
             }
+            editingId = null;
             daten = [];
+            aktualisiereFormularModus();
             authCard.style.display = "block";
             appContent.style.display = "none";
             userEmailEl.textContent = "";
@@ -876,7 +998,7 @@ window.speichern = async function() {
     if (dauer < 0) dauer += 24;
     if (isNaN(dauer)) dauer = 0;
 
-    const neuerEintrag = {
+    const eintragDaten = {
         userId: currentUser.uid,
         startDatum,
         startZeit,
@@ -888,16 +1010,49 @@ window.speichern = async function() {
         dauer
     };
 
-    try {
-        await addDoc(eintraegeRef, neuerEintrag);
-        setHinweis("");
-    } catch (e) {
-        console.error("Firestore addDoc Fehler:", e);
-        daten.push({ id: String(Date.now()), ...neuerEintrag });
-        schreibeCache(currentUser.uid, daten);
-        statistikBerechnen();
-        anzeigen();
-        setHinweis("Cloud-Speichern fehlgeschlagen – lokal zwischengespeichert.");
+    const warBearbeitung = Boolean(editingId);
+    const aktuelleEditId = editingId;
+
+    if (warBearbeitung) {
+        const istCloudDok = aktuelleEditId && !String(aktuelleEditId).match(/^\d{13,}$/);
+        if (istCloudDok) {
+            try {
+                await updateDoc(doc(db, "dienstbuch_eintraege", aktuelleEditId), eintragDaten);
+                setHinweis("");
+            } catch (e) {
+                console.error("Firestore updateDoc Fehler:", e);
+                daten = daten.map(item => String(item.id) === String(aktuelleEditId)
+                    ? { id: item.id, ...eintragDaten }
+                    : item
+                );
+                schreibeCache(currentUser.uid, daten);
+                statistikBerechnen();
+                anzeigen();
+                setHinweis("Cloud-Aktualisierung fehlgeschlagen – lokal aktualisiert.");
+            }
+        } else {
+            daten = daten.map(item => String(item.id) === String(aktuelleEditId)
+                ? { id: item.id, ...eintragDaten }
+                : item
+            );
+            schreibeCache(currentUser.uid, daten);
+            statistikBerechnen();
+            anzeigen();
+        }
+        editingId = null;
+        aktualisiereFormularModus();
+    } else {
+        try {
+            await addDoc(eintraegeRef, eintragDaten);
+            setHinweis("");
+        } catch (e) {
+            console.error("Firestore addDoc Fehler:", e);
+            daten.push({ id: String(Date.now()), ...eintragDaten });
+            schreibeCache(currentUser.uid, daten);
+            statistikBerechnen();
+            anzeigen();
+            setHinweis("Cloud-Speichern fehlgeschlagen – lokal zwischengespeichert.");
+        }
     }
 
     document.getElementById("startZeit").value = "";
@@ -905,11 +1060,18 @@ window.speichern = async function() {
     document.getElementById("bemerkung").value = "";
 
     const btn = document.getElementById("saveBtn");
-    btn.textContent = "✓ Gespeichert!";
+    const originalText = btn.textContent;
+    btn.textContent = warBearbeitung ? "✓ Aktualisiert!" : "✓ Gespeichert!";
+    btn.classList.remove("editing");
     btn.classList.add("saved");
     setTimeout(() => {
-        btn.textContent = "+ Eintrag speichern";
         btn.classList.remove("saved");
+        btn.textContent = editingId ? "💾 Änderungen speichern" : "+ Eintrag speichern";
+        if (editingId) {
+            btn.classList.add("editing");
+        } else {
+            btn.textContent = originalText === "💾 Änderungen speichern" ? "+ Eintrag speichern" : "+ Eintrag speichern";
+        }
     }, 1200);
 };
 
@@ -1113,11 +1275,16 @@ function anzeigen() {
             ? formatDatumEU(eintrag.startDatum)
             : `${formatDatumEU(eintrag.startDatum)} – ${formatDatumEU(eintrag.endDatum)}`;
 
+        const editingClass = String(editingId) === String(eintrag.id) ? "is-editing" : "";
+
         liste.innerHTML += `
-            <div class="entry ${typeClass}">
+            <div class="entry ${typeClass} ${editingClass}">
                 <div class="entry-header">
                     <span class="badge ${badgeClass}">${eintrag.art}</span>
-                    <button type="button" class="delete-btn" onclick="loeschen('${eintrag.id}')">🗑️ Löschen</button>
+                    <div class="entry-actions">
+                        <button type="button" class="edit-btn" onclick="bearbeitungStarten('${eintrag.id}')">✏️ Bearbeiten</button>
+                        <button type="button" class="delete-btn" onclick="loeschen('${eintrag.id}')">🗑️ Löschen</button>
+                    </div>
                 </div>
                 <div class="entry-time">
                     📅 ${datumText} &nbsp;|&nbsp; 🕒 ${eintrag.startZeit} – ${eintrag.endZeit} Uhr
@@ -1135,6 +1302,10 @@ function anzeigen() {
 window.loeschen = async function(id) {
     if (!currentUser) return;
     if (!confirm("Möchtest du diesen Eintrag wirklich löschen?")) return;
+
+    if (String(editingId) === String(id)) {
+        window.bearbeitungAbbrechen();
+    }
 
     if (id && !String(id).match(/^\d{13,}$/)) {
         try {
